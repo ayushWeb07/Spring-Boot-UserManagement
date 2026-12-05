@@ -4,13 +4,13 @@ import com.ayush.usermanagement.dtos.user.CreateUserRequest;
 import com.ayush.usermanagement.dtos.user.UserResponse;
 import com.ayush.usermanagement.services.user.IUserService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/users")
@@ -28,4 +28,21 @@ public class UserController {
                 .body(user);
     }
 
+    @GetMapping
+    public ResponseEntity<List<UserResponse>> getAllUsers() {
+        List<UserResponse> users= this.iUserService.getAllUsers();
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(users);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<UserResponse> getUserById(@PathVariable @Positive(message = "id must be positive value") Long id) {
+        UserResponse userById= this.iUserService.getUserById(id);
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(userById);
+    }
 }
