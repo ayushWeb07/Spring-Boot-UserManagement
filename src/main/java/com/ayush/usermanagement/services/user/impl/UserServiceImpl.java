@@ -1,6 +1,7 @@
 package com.ayush.usermanagement.services.user.impl;
 
 import com.ayush.usermanagement.dtos.user.CreateUserRequest;
+import com.ayush.usermanagement.dtos.user.UpdateUserRequest;
 import com.ayush.usermanagement.dtos.user.UserResponse;
 import com.ayush.usermanagement.entities.UserEntity;
 import com.ayush.usermanagement.exceptions.ResourceNotFoundException;
@@ -43,5 +44,38 @@ public class UserServiceImpl implements IUserService {
                 .stream()
                 .map(this.userMapper::toResponseDto)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public UserResponse updateUser(Long id, UpdateUserRequest updateUserRequest) {
+        // find the user first
+        UserEntity existingUser= this.userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(String.format("Such user not found with id: %s", id)));
+
+        // update based on the dto fields
+        if (updateUserRequest.firstName() != null) {
+            existingUser.setFirstName(updateUserRequest.firstName());
+        }
+
+        if (updateUserRequest.lastName() != null) {
+            existingUser.setLastName(updateUserRequest.lastName());
+        }
+
+        if (updateUserRequest.email() != null) {
+            existingUser.setEmail(updateUserRequest.email());
+        }
+
+        UserEntity updatedUser= this.userRepository.save(existingUser);
+
+        return this.userMapper.toResponseDto(updatedUser);
+    }
+
+    @Override
+    public void deleteUser(Long id) {
+        // find the user first
+        UserEntity existingUser= this.userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(String.format("Such user not found with id: %s", id)));
+
+        this.userRepository.delete(existingUser);
     }
 }
